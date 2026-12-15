@@ -126,4 +126,4 @@ npm run lint
 
 - [Design and architecture](DESIGN.md)
 - [Presentation demo script](DEMO.md)
-- [Known gaps and next steps](GAPS.md)
+- [Known gaps and next steps](GAPS.md)- [Complete Postman endpoint runbook with sample requests](POSTMAN_DEMO.md)
