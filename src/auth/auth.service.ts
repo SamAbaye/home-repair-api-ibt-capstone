@@ -6,6 +6,11 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import type { User } from '../users/user.types.js';
 import type { UserRole } from '../users/user.types.js';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+
+function hashRefreshToken(token: string): Buffer {
+  return createHash('sha256').update(token).digest();
+}
 
 @Injectable()
 export class AuthService {
@@ -73,12 +78,12 @@ export class AuthService {
         { secret: accessSecret, expiresIn: '15m', algorithm: 'HS256' },
       ),
       this.jwt.signAsync(
-        { sub: user.id },
+        { sub: user.id, jti: randomUUID() },
         { secret: refreshSecret, expiresIn: '7d', algorithm: 'HS256' },
       ),
     ]);
 
-    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+    const refreshTokenHash = hashRefreshToken(refreshToken).toString('hex');
     await this.users.setRefreshTokenHash(user.id, refreshTokenHash);
 
     return { accessToken, refreshToken };
@@ -112,10 +117,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const matches = await bcrypt.compare(
-      presentedToken,
-      user.refreshTokenHash,
-    );
+    const presentedHash = hashRefreshToken(presentedToken);
+    const storedHash = Buffer.from(user.refreshTokenHash, 'hex');
+    const matches =
+      storedHash.length === presentedHash.length &&
+      timingSafeEqual(presentedHash, storedHash);
 
     if (!matches) {
       throw new UnauthorizedException('Invalid refresh token');
