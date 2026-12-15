@@ -33,18 +33,18 @@ For protected REST requests, set Authorization > Bearer Token to the matching `{
 
 ## 1. API root and Swagger
 
-### GET `{{baseUrl}}/`
+### GET `https://localhost:3000/api/`
 
 - Access: public
 - Expected: root response from the Nest app.
 
-### Open `{{baseUrl}}/docs`
+### Open `https://localhost:3000/api/docs`
 
 - This is Swagger UI, not an API operation. It displays the API routes and bearer authorization control.
 
 ## 2. Register the homeowner and two technicians
 
-### POST `{{baseUrl}}/auth/register`
+### POST `https://localhost:3000/api/auth/register`
 
 Body:
 
@@ -58,7 +58,7 @@ Body:
 
 Expected: account response with `id`, `name`, `email`, `role: "HOMEOWNER"`, `createdAt`. It must not include a password or token.
 
-### POST `{{baseUrl}}/auth/register/technician`
+### POST `https://localhost:3000/api/auth/register/technician`
 
 Technician 1 body:
 
@@ -84,7 +84,7 @@ Expected: each response has `role: "TECHNICIAN"` and no password or tokens.
 
 ## 3. Log in and save tokens
 
-### POST `{{baseUrl}}/auth/login`
+### POST `https://localhost:3000/api/auth/login`
 
 Homeowner body:
 
@@ -99,7 +99,7 @@ Repeat with each technician's email and password. The response has `accessToken`
 
 In Postman, copy each response token into the corresponding environment variable. Keep each user's access and refresh token paired correctly. Do not paste real tokens into screenshots or shared files.
 
-### GET `{{baseUrl}}/users/me`
+### GET `https://localhost:3000/api/users/me`
 
 Run this once with each of the homeowner, technician 1, and technician 2 access tokens.
 
@@ -107,7 +107,7 @@ Expected: each response shows only that signed-in user's `id`, `name`, `email`, 
 
 ## 4. Technician profiles
 
-### POST `{{baseUrl}}/technicians/profile`
+### POST `https://localhost:3000/api/technicians/profile`
 
 Authorization: `{{techOneAccessToken}}`
 
@@ -129,13 +129,13 @@ Repeat for technician 2, using `{{techTwoAccessToken}}` and distinct values, for
 }
 ```
 
-### GET `{{baseUrl}}/technicians/me`
+### GET `https://localhost:3000/api/technicians/me`
 
 Run with technician 1's token, then technician 2's token.
 
 Expected: the matching technician profile (`userId`, `skills`, `bio`, `serviceArea`, `createdAt`). This is the technician work profile; `GET /users/me` is the account profile.
 
-### Admin: GET `{{baseUrl}}/technicians`
+### Admin: GET `https://localhost:3000/api/technicians`
 
 Log in using the email and password configured in `.env`, then save the returned access token as `adminAccessToken`. Use that token here.
 
@@ -145,7 +145,7 @@ Expected: list of technician profiles. A homeowner or technician token should re
 
 Use the homeowner access token for all three.
 
-### POST `{{baseUrl}}/requests` - main request for quote acceptance and task completion
+### POST `https://localhost:3000/api/requests` - main request for quote acceptance and task completion
 
 ```json
 {
@@ -158,7 +158,7 @@ Use the homeowner access token for all three.
 
 Save response `id` as `requestAcceptId`.
 
-### POST `{{baseUrl}}/requests` - separate request for testing quote rejection
+### POST `https://localhost:3000/api/requests` - separate request for testing quote rejection
 
 ```json
 {
@@ -171,7 +171,7 @@ Save response `id` as `requestAcceptId`.
 
 Save response `id` as `requestRejectId`.
 
-### POST `{{baseUrl}}/requests` - separate request for testing cancellation
+### POST `https://localhost:3000/api/requests` - separate request for testing cancellation
 
 ```json
 {
@@ -186,19 +186,19 @@ Save response `id` as `requestCancelId`.
 
 ## 6. Requests: list, get one, admin list, cancel
 
-### GET `{{baseUrl}}/requests/mine`
+### GET `https://localhost:3000/api/requests/mine`
 
 Homeowner token. Expected: the homeowner's three requests only.
 
-### GET `{{baseUrl}}/requests/{{requestAcceptId}}`
+### GET `https://localhost:3000/api/requests/{{requestAcceptId}}`
 
 Homeowner token. Expected: the main request. If a different homeowner tries this ID, expected 404.
 
-### GET `{{baseUrl}}/requests`
+### GET `https://localhost:3000/api/requests`
 
 Admin token. Expected: all requests. Homeowner/technician token should receive 403.
 
-### PATCH `{{baseUrl}}/requests/{{requestCancelId}}/cancel`
+### PATCH `https://localhost:3000/api/requests/{{requestCancelId}}/cancel`
 
 Homeowner token; no body is required.
 
@@ -222,7 +222,7 @@ Keep this socket connected for the quote and acceptance steps. The event name is
 
 ## 8. Submit two quotes for the main request
 
-### POST `{{baseUrl}}/quotes/{{requestAcceptId}}`
+### POST `https://localhost:3000/api/quotes/{{requestAcceptId}}`
 
 Authorization: `{{techOneAccessToken}}`
 
@@ -246,33 +246,33 @@ Repeat the same endpoint with technician 2's token:
 
 Save returned `id` as `quoteTwoId`. A second `NEW_QUOTE` notification should arrive at the homeowner's socket.
 
-### GET `{{baseUrl}}/quotes/mine`
+### GET `https://localhost:3000/api/quotes/mine`
 
 Run with each technician token. Each sees their own quotes.
 
-### GET `{{baseUrl}}/quotes/request/{{requestAcceptId}}`
+### GET `https://localhost:3000/api/quotes/request/{{requestAcceptId}}`
 
 Homeowner token. Expected: both quotes on the homeowner's request.
 
 ### Negative role check: POST quote with homeowner token
 
-Try `POST {{baseUrl}}/quotes/{{requestAcceptId}}` using the homeowner access token. Expected: 403 Forbidden. This proves role authorization is active.
+Try `POST https://localhost:3000/api/quotes/{{requestAcceptId}}` using the homeowner access token. Expected: 403 Forbidden. This proves role authorization is active.
 
 ## 9. Accept a quote and verify the other quote is rejected
 
-### PATCH `{{baseUrl}}/quotes/{{quoteOneId}}/accept`
+### PATCH `https://localhost:3000/api/quotes/{{quoteOneId}}/accept`
 
 Homeowner token; no body is required.
 
 Expected: quote 1 becomes `ACCEPTED`; quote 2 becomes `REJECTED`; request status changes to `PENDING`. Technician 1's connected socket should receive a `notification` payload with type `QUOTE_ACCEPTED`.
 
-### GET `{{baseUrl}}/quotes/request/{{requestAcceptId}}`
+### GET `https://localhost:3000/api/quotes/request/{{requestAcceptId}}`
 
 Homeowner token. Verify the two quote statuses are `ACCEPTED` and `REJECTED`.
 
 ## 10. Test explicit quote rejection on the second request
 
-### POST `{{baseUrl}}/quotes/{{requestRejectId}}`
+### POST `https://localhost:3000/api/quotes/{{requestRejectId}}`
 
 Technician 2 token:
 
@@ -285,11 +285,11 @@ Technician 2 token:
 
 Save returned `id` as `quoteRejectId`.
 
-### GET `{{baseUrl}}/quotes/request/{{requestRejectId}}`
+### GET `https://localhost:3000/api/quotes/request/{{requestRejectId}}`
 
 Homeowner token. Verify the quote is `PENDING`.
 
-### PATCH `{{baseUrl}}/quotes/{{quoteRejectId}}/reject`
+### PATCH `https://localhost:3000/api/quotes/{{quoteRejectId}}/reject`
 
 Homeowner token; no body is required.
 
@@ -297,25 +297,25 @@ Expected: quote becomes `REJECTED`. Trying to accept or reject the same non-pend
 
 ## 11. Create and complete a task from the accepted quote
 
-### POST `{{baseUrl}}/tasks/quotes/{{quoteOneId}}`
+### POST `https://localhost:3000/api/tasks/quotes/{{quoteOneId}}`
 
 Technician 1 token.
 
 Expected: one task is created with status `SCHEDULED`. Save response `id` as `taskId`.
 
-### GET `{{baseUrl}}/tasks/mine`
+### GET `https://localhost:3000/api/tasks/mine`
 
 Technician 1 token. Expected: task assigned to technician 1.
 
-### GET `{{baseUrl}}/tasks/request/{{requestAcceptId}}`
+### GET `https://localhost:3000/api/tasks/request/{{requestAcceptId}}`
 
 Homeowner token. Expected: task for the homeowner's request.
 
-### GET `{{baseUrl}}/tasks`
+### GET `https://localhost:3000/api/tasks`
 
 Admin token. Expected: all tasks. Other roles should receive 403.
 
-### PATCH `{{baseUrl}}/tasks/{{taskId}}/status`
+### PATCH `https://localhost:3000/api/tasks/{{taskId}}/status`
 
 Technician 1 token. First send:
 
@@ -333,13 +333,13 @@ Send the same endpoint again with:
 
 Expected: task becomes `COMPLETED`, and the associated repair request becomes `CLOSED`.
 
-### GET `{{baseUrl}}/requests/{{requestAcceptId}}`
+### GET `https://localhost:3000/api/requests/{{requestAcceptId}}`
 
 Homeowner token. Verify status is now `CLOSED`.
 
 ## 12. Upload an image
 
-### POST `{{baseUrl}}/uploads/image`
+### POST `https://localhost:3000/api/uploads/image`
 
 Use an authenticated homeowner or technician token. In Postman choose Body > form-data, add key `file`, change its type from Text to File, and select a small JPEG, PNG, or WebP under 5 MB.
 
@@ -347,7 +347,7 @@ Expected: response includes a generated `.webp` filename, `mimeType: "image/webp
 
 ## 13. Request AI repair advice
 
-### POST `{{baseUrl}}/ai/repair-advice`
+### POST `https://localhost:3000/api/ai/repair-advice`
 
 Use homeowner or technician token.
 
@@ -364,7 +364,7 @@ Expected when the provider responds: `{ "advice": "..." }`. The Google provider 
 
 Do this after all homeowner-protected requests, because logout invalidates the homeowner's current refresh token.
 
-### POST `{{baseUrl}}/auth/refresh`
+### POST `https://localhost:3000/api/auth/refresh`
 
 No Bearer header required. Body:
 
@@ -376,7 +376,7 @@ No Bearer header required. Body:
 
 On success, replace both `homeownerAccessToken` and `homeownerRefreshToken` with the newly returned values. Refresh tokens rotate; the old refresh token must now receive 401. The API stores a full-token SHA-256 hash for this check.
 
-### POST `{{baseUrl}}/auth/logout`
+### POST `https://localhost:3000/api/auth/logout`
 
 No Bearer header required. Body:
 
