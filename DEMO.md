@@ -1,7 +1,9 @@
 # Presentation Demo
 
+> **HTTPS prerequisite:** The HTTPS URLs in this guide require TLS on port 3000 or a local HTTPS proxy. The current Nest bootstrap uses plain app.listen() without TLS. Until TLS is configured, use http://localhost:3000 for the live demo.
+
 1. Follow `README.md`: install dependencies with `npm ci`, copy `.env.example` to `.env`, fill local secrets, and run `npm run start:dev`.
-2. Open Swagger at `http://localhost:3000/api/docs` and Postman. Never put real secrets or tokens in this file or the repository.
+2. Open Swagger at `https://localhost:3000/api/docs` and Postman. Never put real secrets or tokens in this file or the repository.
 3. Have a small JPEG, PNG, or WebP image ready.
 4. Repositories are in memory. After an API restart, register fresh demo users and create a fresh request. Keep the API running throughout the demo.
 
@@ -89,14 +91,14 @@ Do not promise a successful live AI response: the provider timed out in a prior 
 
 ## Full HTTP endpoint rehearsal checklist
 
-The timed demo uses a subset of the routes. Use this checklist to rehearse every HTTP endpoint in Swagger or Postman. Set `baseUrl` to `http://localhost:3000/api` and send the matching access token as a Bearer token. Use disposable accounts and requests because these calls change data.
+The timed demo uses a subset of the routes. Use this checklist to rehearse every HTTP endpoint in Swagger or Postman. Set `baseUrl` to `https://localhost:3000/api` and send the matching access token as a Bearer token. Use disposable accounts and requests because these calls change data.
 
 ### API root and documentation
 
 | Method and path | Access | What to check |
 | --- | --- | --- |
-| `GET /` (full URL `http://localhost:3000/api`) | Public | Returns the app's root response; use as a quick reachability check. |
-| `GET /docs` (full URL `http://localhost:3000/api/docs`) | Public | Opens Swagger UI and the documented routes. |
+| `GET /` (full URL `https://localhost:3000/api`) | Public | Returns the app's root response; use as a quick reachability check. |
+| `GET /docs` (full URL `https://localhost:3000/api/docs`) | Public | Opens Swagger UI and the documented routes. |
 ### Authentication and profiles
 
 | Method and path | Access | What to check |

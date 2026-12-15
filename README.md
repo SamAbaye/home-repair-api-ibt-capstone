@@ -43,7 +43,7 @@ Start the API:
 npm run start:dev
 ```
 
-The REST API base URL is `http://localhost:3000/api`. Swagger UI is available at `http://localhost:3000/api/docs`.
+The configured HTTPS REST API base URL is `https://localhost:3000/api`. Swagger UI is available at `https://localhost:3000/api/docs`. This requires TLS on port 3000 or a local HTTPS proxy; the current Nest bootstrap does not configure TLS, so use `http://localhost:3000/api` until HTTPS is configured.
 
 ## Main routes
 
@@ -87,7 +87,7 @@ Authorization: Bearer <accessToken>
 Connect to the Socket.IO namespace `/notifications` and pass the access token in the handshake:
 
 ```ts
-io('http://localhost:3000/notifications', {
+io('https://localhost:3000/notifications', {
   auth: { token: accessToken },
 });
 ```

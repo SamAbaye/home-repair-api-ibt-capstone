@@ -2,6 +2,8 @@
 
 This runbook covers the current HTTP endpoints and the Socket.IO notification flow in the order they can be tested. It uses synthetic names and Gmail-formatted addresses with random suffixes. They are example identities, not claims that the mailboxes exist; registration does not send email. Replace them with addresses you control if you prefer.
 
+> **HTTPS prerequisite:** These URLs assume TLS is configured on port 3000 or provided by a local HTTPS proxy. The current Nest bootstrap uses plain app.listen() and does not configure TLS. Until TLS is set up, use http://localhost:3000 instead.
+
 ## 0. Start the API and prepare Postman
 
 1. In `.env`, set `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` to different long random secrets.
@@ -11,7 +13,7 @@ This runbook covers the current HTTP endpoints and the Socket.IO notification fl
 
 | Variable | Initial value |
 | --- | --- |
-| `baseUrl` | `http://localhost:3000/api` |
+| `baseUrl` | `https://localhost:3000/api` |
 | `homeownerAccessToken` | blank |
 | `homeownerRefreshToken` | blank |
 | `techOneAccessToken` | blank |
@@ -207,7 +209,7 @@ Expected: request status becomes `CANCELLED`. Repeating cancellation or cancelli
 Before creating quotes, create a Postman Socket.IO request to:
 
 ```text
-http://localhost:3000/notifications
+https://localhost:3000/notifications
 ```
 
 Authenticate the handshake with the homeowner access token. Subscribe to the Socket.IO event named:
