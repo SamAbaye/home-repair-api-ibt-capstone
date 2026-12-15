@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { RequestsRepository } from './requests.repository.js';
 import { RequestsService } from './requests.service.js';
 
 describe('RequestsService', () => {
@@ -6,7 +7,10 @@ describe('RequestsService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [RequestsService],
+      providers: [
+        RequestsService,
+        { provide: RequestsRepository, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<RequestsService>(RequestsService);
