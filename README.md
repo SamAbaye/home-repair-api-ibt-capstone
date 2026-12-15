@@ -122,3 +122,8 @@ npm run build
 npm run lint
 ```
 
+## Presentation documents
+
+- [Design and architecture](DESIGN.md)
+- [Presentation demo script](DEMO.md)
+- [Known gaps and next steps](GAPS.md)
