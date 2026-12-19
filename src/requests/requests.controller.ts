@@ -26,7 +26,7 @@ type AuthenticatedRequest = Request & {
 @Controller('requests')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class RequestsController {
-  constructor(private readonly requestsService: RequestsService) {}
+    constructor(private readonly requestsService: RequestsService) {}
 
     @Post()
     @Roles('HOMEOWNER')

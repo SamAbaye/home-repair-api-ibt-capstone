@@ -62,6 +62,7 @@ Authorization: Bearer <accessToken>
 | Logout | `POST /auth/logout` | Refresh token |
 | Current user | `GET /users/me` | Authenticated |
 | Technician profile | `POST /technicians/profile` | Technician |
+| Delete my technician profile | `DELETE /technicians/profile` | Technician |
 | My technician profile | `GET /technicians/me` | Technician or admin |
 | List technician profiles | `GET /technicians` | Admin |
 | Create repair request | `POST /requests` | Homeowner |
@@ -99,7 +100,7 @@ Listen for the `notification` event. The server joins a socket to the authentica
 | Risk | Mitigation in this API |
 | --- | --- |
 | Password exposure if user data is read | Passwords are hashed with bcrypt and are not returned by registration or login responses. |
-| Stolen, expired, or misused tokens | Access tokens expire after 15 minutes. Refresh tokens expire after 7 days, are stored as hashes, and are rotated on refresh. Logout invalidates the stored refresh-token hash. |
+| Stolen, expired, or misused tokens | Access tokens expire after 2 hours. Refresh tokens expire after 7 days, are stored as hashes, and are rotated on refresh. Logout invalidates the stored refresh-token hash. |
 | Users accessing another role's operations | JWT authentication and role guards restrict protected routes to homeowners, technicians, or admins as appropriate. WebSocket connections are authenticated and joined only to the authenticated user's notification room. |
 | Unexpected or malicious request fields | DTO validation runs globally with `whitelist`, `forbidNonWhitelisted`, and transformation enabled. |
 | Repeated requests overwhelming the API | Global rate limiting is configured at 100 requests per minute. |

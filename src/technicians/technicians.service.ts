@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { TechniciansRepository } from './technicians.repository.js';
 import { TechnicianProfile } from './technician.types.js';
 
@@ -32,6 +32,14 @@ export class TechniciansService {
                 return this.techniciansRepository.findByUserId(userId);
         }
         
+        async deleteMyProfile(userId: string): Promise<{ message: string }> {
+            const deleted = await this.techniciansRepository.deleteByUserId(userId);
+            if (!deleted) {
+                throw new NotFoundException('Technician profile not found');
+            }
+            return { message: 'Technician profile deleted' };
+        }
+
         listAll(): Promise<TechnicianProfile []> {
             return this.techniciansRepository.findAll()
         }

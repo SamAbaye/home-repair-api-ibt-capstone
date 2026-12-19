@@ -21,6 +21,7 @@ This runbook covers the current HTTP endpoints and the Socket.IO notification fl
 | `techTwoAccessToken` | blank |
 | `techTwoRefreshToken` | blank |
 | `adminAccessToken` | blank |
+| `adminRefreshToken` | blank |
 | `requestAcceptId` | blank |
 | `requestRejectId` | blank |
 | `requestCancelId` | blank |
@@ -82,11 +83,11 @@ Technician 2 body:
 
 Expected: each response has `role: "TECHNICIAN"` and no password or tokens.
 
-## 3. Log in and save tokens
+## 3. Log in and automatically save tokens
 
-### POST `http://localhost:3000/api/auth/login`
+Create one `POST http://localhost:3000/api/auth/login` request per account. In each request, enter the credentials below in Body > raw > JSON, then open **Scripts > Post-response** and paste the matching script. After a 200 login response, Postman automatically saves both tokens into the active environment's Current values.
 
-Homeowner body:
+### Homeowner login body
 
 ```json
 {
@@ -95,16 +96,98 @@ Homeowner body:
 }
 ```
 
-Repeat with each technician's email and password. The response has `accessToken` and `refreshToken`.
+Post-response script:
 
-In Postman, copy each response token into the corresponding environment variable. Keep each user's access and refresh token paired correctly. Do not paste real tokens into screenshots or shared files.
+```javascript
+if (pm.response.code !== 200) {
+  throw new Error("Login failed; tokens were not saved. Check the response.");
+}
+const tokens = pm.response.json();
+if (!tokens.accessToken || !tokens.refreshToken) {
+  throw new Error("Login response did not contain both tokens.");
+}
+pm.environment.set("homeownerAccessToken", tokens.accessToken);
+pm.environment.set("homeownerRefreshToken", tokens.refreshToken);
+```
+
+### Technician 1 login body
+
+```json
+{
+  "email": "mulugeta.bekele.7351@gmail.com",
+  "password": "MuluRepair!7351"
+}
+```
+
+Post-response script:
+
+```javascript
+if (pm.response.code !== 200) {
+  throw new Error("Login failed; tokens were not saved. Check the response.");
+}
+const tokens = pm.response.json();
+if (!tokens.accessToken || !tokens.refreshToken) {
+  throw new Error("Login response did not contain both tokens.");
+}
+pm.environment.set("techOneAccessToken", tokens.accessToken);
+pm.environment.set("techOneRefreshToken", tokens.refreshToken);
+```
+
+### Technician 2 login body
+
+```json
+{
+  "email": "hana.mekonnen.2064@gmail.com",
+  "password": "HanaRepair!2064"
+}
+```
+
+Post-response script:
+
+```javascript
+if (pm.response.code !== 200) {
+  throw new Error("Login failed; tokens were not saved. Check the response.");
+}
+const tokens = pm.response.json();
+if (!tokens.accessToken || !tokens.refreshToken) {
+  throw new Error("Login response did not contain both tokens.");
+}
+pm.environment.set("techTwoAccessToken", tokens.accessToken);
+pm.environment.set("techTwoRefreshToken", tokens.refreshToken);
+```
+
+### Admin login body
+
+Use the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values configured locally in `.env`. Do not copy the password into shared documentation.
+
+```json
+{
+  "email": "<your ADMIN_EMAIL>",
+  "password": "<your ADMIN_PASSWORD>"
+}
+```
+
+Post-response script:
+
+```javascript
+if (pm.response.code !== 200) {
+  throw new Error("Login failed; tokens were not saved. Check the response.");
+}
+const tokens = pm.response.json();
+if (!tokens.accessToken || !tokens.refreshToken) {
+  throw new Error("Login response did not contain both tokens.");
+}
+pm.environment.set("adminAccessToken", tokens.accessToken);
+pm.environment.set("adminRefreshToken", tokens.refreshToken);
+```
+
+For each login, confirm the active Postman environment is selected. `pm.environment.set` writes to that environment's Current value. The script saves tokens without printing them to the Postman console. If login returns anything other than 200, the script will not produce usable tokens; inspect the response first.
 
 ### GET `http://localhost:3000/api/users/me`
 
-Run this once with each of the homeowner, technician 1, and technician 2 access tokens.
+Run this once with the homeowner, technician 1, and technician 2 access tokens. In Authorization > Bearer Token, enter the matching variable, such as `{{homeownerAccessToken}}`.
 
 Expected: each response shows only that signed-in user's `id`, `name`, `email`, `role`, and `createdAt`. This is how a homeowner finds their account profile and how a technician finds their account identity.
-
 ## 4. Technician profiles
 
 ### POST `http://localhost:3000/api/technicians/profile`
@@ -129,6 +212,9 @@ Repeat for technician 2, using `{{techTwoAccessToken}}` and distinct values, for
 }
 ```
 
+### DELETE `http://localhost:3000/api/technicians/profile`
+
+Use the access token of the technician account whose profile you want to remove. No request body is needed. This deletes only the signed-in technician's profile; it does not delete the account or the other technician's profile. Expected: `{ "message": "Technician profile deleted" }`.
 ### GET `http://localhost:3000/api/technicians/me`
 
 Run with technician 1's token, then technician 2's token.
@@ -156,7 +242,7 @@ Use the homeowner access token for all three.
 }
 ```
 
-Save response `id` as `requestAcceptId`.
+ `id` is saved as `requestAcceptId`.
 
 ### POST `http://localhost:3000/api/requests` - separate request for testing quote rejection
 
@@ -374,7 +460,21 @@ No Bearer header required. Body:
 }
 ```
 
-On success, replace both `homeownerAccessToken` and `homeownerRefreshToken` with the newly returned values. Refresh tokens rotate; the old refresh token must now receive 401. The API stores a full-token SHA-256 hash for this check.
+In **Scripts > Post-response**, add this script to automatically replace both homeowner tokens after a successful refresh:
+
+```javascript
+if (pm.response.code !== 200) {
+  throw new Error("Refresh failed; saved tokens were not changed.");
+}
+const tokens = pm.response.json();
+if (!tokens.accessToken || !tokens.refreshToken) {
+  throw new Error("Refresh response did not contain both tokens.");
+}
+pm.environment.set("homeownerAccessToken", tokens.accessToken);
+pm.environment.set("homeownerRefreshToken", tokens.refreshToken);
+```
+
+The rotated refresh token replaces the old one in the environment. The old token should receive 401 if tested again.
 
 ### POST `http://localhost:3000/api/auth/logout`
 
@@ -387,7 +487,6 @@ No Bearer header required. Body:
 ```
 
 Use the latest refresh token. Expected: `{ "message": "Logged out" }`. A refresh attempt with that logged-out token must receive 401.
-
 ## Route inventory at a glance
 
 | Swagger group | Endpoints |
@@ -395,7 +494,7 @@ Use the latest refresh token. Expected: `{ "message": "Logged out" }`. A refresh
 | App | `GET /` |
 | Auth | `POST /auth/register`, `POST /auth/register/technician`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
 | Users | `GET /users/me` |
-| Technicians | `POST /technicians/profile`, `GET /technicians/me`, `GET /technicians` |
+| Technicians | `POST /technicians/profile`, `DELETE /technicians/profile`, `GET /technicians/me`, `GET /technicians` |
 | Requests | `POST /requests`, `GET /requests/mine`, `GET /requests`, `GET /requests/:id`, `PATCH /requests/:id/cancel` |
 | Quotes | `POST /quotes/:requestId`, `GET /quotes/mine`, `GET /quotes/request/:requestId`, `PATCH /quotes/:quoteId/accept`, `PATCH /quotes/:quoteId/reject` |
 | Tasks | `POST /tasks/quotes/:quoteId`, `GET /tasks/mine`, `GET /tasks/request/:requestId`, `GET /tasks`, `PATCH /tasks/:taskId/status` |

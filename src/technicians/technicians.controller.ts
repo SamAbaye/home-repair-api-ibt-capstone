@@ -1,6 +1,7 @@
 import { ApiBearerAuth } from '@nestjs/swagger';
 import {
     Body,
+    Delete,
     Controller,
     Get,
     NotFoundException,
@@ -38,6 +39,12 @@ export class TechniciansController {
 
         return technician;
     }
+    @Delete('profile')
+    @Roles('TECHNICIAN')
+    deleteMyProfile(@Req() request: AuthenticatedRequest) {
+        return this.technicianService.deleteMyProfile(request.user.sub);
+    }
+
     @Post('profile')
     async createProfile(
         @Req() request: AuthenticatedRequest,

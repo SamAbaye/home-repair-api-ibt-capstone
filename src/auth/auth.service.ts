@@ -75,7 +75,7 @@ export class AuthService {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync(
         { sub: user.id, email: user.email, role: user.role },
-        { secret: accessSecret, expiresIn: '15m', algorithm: 'HS256' },
+        { secret: accessSecret, expiresIn: '2h', algorithm: 'HS256' },
       ),
       this.jwt.signAsync(
         { sub: user.id, jti: randomUUID() },

@@ -15,6 +15,10 @@ export class InMemoryTechniciansRepository implements TechniciansRepository {
             const technician = this.technicians.get(userId);
             return technician ? { ...technician } : null;
     }
+    async deleteByUserId(userId: string): Promise<boolean> {
+        return this.technicians.delete(userId);
+    }
+
     async findAll(): Promise<TechnicianProfile[]> {
         return Array.from(this.technicians.values()).map((technician) => ({
             ...technician,
